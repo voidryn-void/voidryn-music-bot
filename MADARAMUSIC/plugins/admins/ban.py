@@ -1,47 +1,57 @@
 # -----------------------------------------------
-# 🔸 SHUBH MUSIC BOT
-# 🔹 Developed & Owned by: MADARA
-# 📅 Copyright © 2025 – All Rights Reserved
+# 🔸 VOIDRYN MUSIC
+# 🔹 Developed & Owned by: VOIDRYN
+# 📅 Copyright © 2026 – All Rights Reserved
 # -----------------------------------------------
-from pyrogram import filters, enums
-from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, ChatPermissions
-from pyrogram.errors.exceptions.bad_request_400 import ChatAdminRequired, UserAdminInvalid, BadRequest
 
 import datetime
+
+from pyrogram import enums, filters
+from pyrogram.types import ChatPermissions
+from pyrogram.errors.exceptions.bad_request_400 import (
+    ChatAdminRequired,
+    UserAdminInvalid,
+)
+
 from MADARAMUSIC import app
 
-# ── KripanshEmojis_by_fStikBot pack IDs ──
-_KE_BAN    = 6129906126625447892   # 🔒
-_KE_UNBAN  = 6129812419028982717   # ✅
-_KE_MUTE   = 6129805465476929485   # ⚡
-_KE_SKULL  = 6132184924603554220   # 💀
-_KE_WARN   = 6129782440157256336   # ⚠️
-_KE_STAR   = 6129915811776698328   # 🌟
-_KE_ANGRY  = 6129530544620314433   # 🤬
-_KE_ANGEL  = 6129518870899203008   # 👼
-_KE_CROWN  = 6129705083501293112   # 👑
-_KE_BLOCK  = 6129840374971112593   # 🚫
-_KE_FIRE   = 6129792056589031358   # 🔥
-_KE_OK     = 6129705667616841573   # 👍
 
-def ke(eid, fb):
-    return fb
+# KripanshEmojis_by_fStikBot pack IDs are retained as reference values.
+_KE_BAN = 6129906126625447892
+_KE_UNBAN = 6129812419028982717
+_KE_MUTE = 6129805465476929485
+_KE_SKULL = 6132184924603554220
+_KE_WARN = 6129782440157256336
+_KE_ANGEL = 6129518870899203008
+_KE_CROWN = 6129705083501293112
+_KE_BLOCK = 6129840374971112593
+_KE_FIRE = 6129792056589031358
+_KE_OK = 6129705667616841573
+_KE_ANGRY = 6129530544620314433
 
-def mention(user, name, mention=True):
-    if mention:
-        link = f"[{name}](tg://openmessage?user_id={user})"
-    else:
-        link = f"[{name}](https://t.me/{user})"
-    return link
+
+def ke(eid, fallback):
+    # Use Unicode fallback; custom emoji IDs are not rendered by this helper.
+    return fallback
+
+
+def mention(user_id, name, use_mention=True):
+    if use_mention:
+        return f"[{name}](tg://openmessage?user_id={user_id})"
+    return f"[{name}](https://t.me/{user_id})"
+
 
 async def get_userid_from_username(username):
     try:
         user = await app.get_users(username)
-    except:
+        return [user.id, user.first_name]
+    except Exception:
         return None
-    return [user.id, user.first_name]
 
-async def ban_user(user_id, first_name, admin_id, admin_name, chat_id, reason, time=None):
+
+async def ban_user(
+    user_id, first_name, admin_id, admin_name, chat_id, reason, time=None
+):
     try:
         await app.ban_chat_member(chat_id, user_id)
     except ChatAdminRequired:
@@ -49,43 +59,46 @@ async def ban_user(user_id, first_name, admin_id, admin_name, chat_id, reason, t
     except UserAdminInvalid:
         return "I won't ban an admin bruh!!", False
     except Exception as e:
-        if user_id == 6824607634:
-            return "Why should I ban myself? Sorry but I'm not stupid like you", False
         return f"Oops!!\n{e}", False
 
-    user_mention = mention(user_id, first_name)
-    admin_mention = mention(admin_id, admin_name)
-    msg_text = (
-        f"{ke(_KE_SKULL,'💀')} {ke(_KE_BAN,'🔒')} <b>ᴜsᴇʀ ʙᴀɴɴᴇᴅ</b>\n\n"
-        f"{ke(_KE_BLOCK,'🚫')} <b>ᴜsᴇʀ :</b> {user_mention}\n"
-        f"{ke(_KE_CROWN,'👑')} <b>ᴀᴅᴍɪɴ :</b> {admin_mention}\n"
+    user_link = mention(user_id, first_name)
+    admin_link = mention(admin_id, admin_name)
+    text = (
+        f"{ke(_KE_SKULL, '💀')} {ke(_KE_BAN, '🔒')} <b>ᴜsᴇʀ ʙᴀɴɴᴇᴅ</b>\n\n"
+        f"{ke(_KE_BLOCK, '🚫')} <b>ᴜsᴇʀ :</b> {user_link}\n"
+        f"{ke(_KE_CROWN, '👑')} <b>ᴀᴅᴍɪɴ :</b> {admin_link}\n"
     )
     if reason:
-        msg_text += f"{ke(_KE_WARN,'⚠️')} <b>ʀᴇᴀsᴏɴ :</b> <code>{reason}</code>\n"
+        text += f"{ke(_KE_WARN, '⚠️')} <b>ʀᴇᴀsᴏɴ :</b> <code>{reason}</code>\n"
     if time:
-        msg_text += f"{ke(_KE_FIRE,'🔥')} <b>ᴛɪᴍᴇ :</b> <code>{time}</code>\n"
-    return msg_text, True
+        text += f"{ke(_KE_FIRE, '🔥')} <b>ᴛɪᴍᴇ :</b> <code>{time}</code>\n"
+    return text, True
+
 
 async def unban_user(user_id, first_name, admin_id, admin_name, chat_id):
     try:
         await app.unban_chat_member(chat_id, user_id)
     except ChatAdminRequired:
-        return f"{ke(_KE_WARN,'⚠️')} Make sure that you have given me that right"
+        return f"{ke(_KE_WARN, '⚠️')} Make sure that you have given me that right"
     except Exception as e:
-        return f"{ke(_KE_ANGRY,'🤬')} Oops!!\n{e}"
-    user_mention = mention(user_id, first_name)
-    admin_mention = mention(admin_id, admin_name)
+        return f"{ke(_KE_ANGRY, '🤬')} Oops!!\n{e}"
+
     return (
-        f"{ke(_KE_UNBAN,'✅')} {ke(_KE_ANGEL,'👼')} <b>ᴜsᴇʀ ᴜɴʙᴀɴɴᴇᴅ</b>\n\n"
-        f"{ke(_KE_OK,'👍')} <b>ᴜsᴇʀ :</b> {user_mention}\n"
-        f"{ke(_KE_CROWN,'👑')} <b>ᴀᴅᴍɪɴ :</b> {admin_mention}"
+        f"{ke(_KE_UNBAN, '✅')} {ke(_KE_ANGEL, '👼')} <b>ᴜsᴇʀ ᴜɴʙᴀɴɴᴇᴅ</b>\n\n"
+        f"{ke(_KE_OK, '👍')} <b>ᴜsᴇʀ :</b> {mention(user_id, first_name)}\n"
+        f"{ke(_KE_CROWN, '👑')} <b>ᴀᴅᴍɪɴ :</b> {mention(admin_id, admin_name)}"
     )
 
-async def mute_user(user_id, first_name, admin_id, admin_name, chat_id, reason, time=None):
+
+async def mute_user(
+    user_id, first_name, admin_id, admin_name, chat_id, reason, time=None
+):
     try:
         if time:
-            mute_end_time = datetime.datetime.now() + time
-            await app.restrict_chat_member(chat_id, user_id, ChatPermissions(), mute_end_time)
+            until = datetime.datetime.now(datetime.timezone.utc) + time
+            await app.restrict_chat_member(
+                chat_id, user_id, ChatPermissions(), until_date=until
+            )
         else:
             await app.restrict_chat_member(chat_id, user_id, ChatPermissions())
     except ChatAdminRequired:
@@ -93,22 +106,19 @@ async def mute_user(user_id, first_name, admin_id, admin_name, chat_id, reason, 
     except UserAdminInvalid:
         return "I won't mute an admin bruh!!", False
     except Exception as e:
-        if user_id == 6824607634:
-            return "Why should I mute myself? Sorry but I'm not stupid like you", False
         return f"Oops!!\n{e}", False
 
-    user_mention = mention(user_id, first_name)
-    admin_mention = mention(admin_id, admin_name)
-    msg_text = (
-        f"{ke(_KE_MUTE,'⚡')} {ke(_KE_BAN,'🔒')} <b>ᴜsᴇʀ ᴍᴜᴛᴇᴅ</b>\n\n"
-        f"{ke(_KE_BLOCK,'🚫')} <b>ᴜsᴇʀ :</b> {user_mention}\n"
-        f"{ke(_KE_CROWN,'👑')} <b>ᴀᴅᴍɪɴ :</b> {admin_mention}\n"
+    text = (
+        f"{ke(_KE_MUTE, '⚡')} {ke(_KE_BAN, '🔒')} <b>ᴜsᴇʀ ᴍᴜᴛᴇᴅ</b>\n\n"
+        f"{ke(_KE_BLOCK, '🚫')} <b>ᴜsᴇʀ :</b> {mention(user_id, first_name)}\n"
+        f"{ke(_KE_CROWN, '👑')} <b>ᴀᴅᴍɪɴ :</b> {mention(admin_id, admin_name)}\n"
     )
     if reason:
-        msg_text += f"{ke(_KE_WARN,'⚠️')} <b>ʀᴇᴀsᴏɴ :</b> <code>{reason}</code>\n"
+        text += f"{ke(_KE_WARN, '⚠️')} <b>ʀᴇᴀsᴏɴ :</b> <code>{reason}</code>\n"
     if time:
-        msg_text += f"{ke(_KE_FIRE,'🔥')} <b>ᴛɪᴍᴇ :</b> <code>{time}</code>\n"
-    return msg_text, True
+        text += f"{ke(_KE_FIRE, '🔥')} <b>ᴛɪᴍᴇ :</b> <code>{time}</code>\n"
+    return text, True
+
 
 async def unmute_user(user_id, first_name, admin_id, admin_name, chat_id):
     try:
@@ -116,217 +126,197 @@ async def unmute_user(user_id, first_name, admin_id, admin_name, chat_id):
             chat_id,
             user_id,
             ChatPermissions(
-                can_send_media_messages=True,
                 can_send_messages=True,
+                can_send_media_messages=True,
                 can_send_other_messages=True,
                 can_send_polls=True,
                 can_add_web_page_previews=True,
-                can_invite_users=True
-            )
+                can_invite_users=True,
+            ),
         )
     except ChatAdminRequired:
-        return f"{ke(_KE_WARN,'⚠️')} Make sure that you have given me that right"
+        return f"{ke(_KE_WARN, '⚠️')} Make sure that you have given me that right"
     except Exception as e:
-        return f"{ke(_KE_ANGRY,'🤬')} Oops!!\n{e}"
-    user_mention = mention(user_id, first_name)
-    admin_mention = mention(admin_id, admin_name)
+        return f"{ke(_KE_ANGRY, '🤬')} Oops!!\n{e}"
+
     return (
-        f"{ke(_KE_UNBAN,'✅')} {ke(_KE_ANGEL,'👼')} <b>ᴜsᴇʀ ᴜɴᴍᴜᴛᴇᴅ</b>\n\n"
-        f"{ke(_KE_OK,'👍')} <b>ᴜsᴇʀ :</b> {user_mention}\n"
-        f"{ke(_KE_CROWN,'👑')} <b>ᴀᴅᴍɪɴ :</b> {admin_mention}"
+        f"{ke(_KE_UNBAN, '✅')} {ke(_KE_ANGEL, '👼')} <b>ᴜsᴇʀ ᴜɴᴍᴜᴛᴇᴅ</b>\n\n"
+        f"{ke(_KE_OK, '👍')} <b>ᴜsᴇʀ :</b> {mention(user_id, first_name)}\n"
+        f"{ke(_KE_CROWN, '👑')} <b>ᴀᴅᴍɪɴ :</b> {mention(admin_id, admin_name)}"
     )
 
-@app.on_message(filters.command(["ban"]))
+
+async def get_target(message, argument_index=1):
+    if message.reply_to_message and message.reply_to_message.from_user:
+        user = message.reply_to_message.from_user
+        return user.id, user.first_name
+
+    if len(message.command) <= argument_index:
+        return None
+
+    value = message.command[argument_index]
+    try:
+        return int(value), "User"
+    except ValueError:
+        return await get_userid_from_username(value)
+
+
+async def has_restrict_permission(message):
+    if not message.from_user:
+        return False
+    try:
+        member = await message.chat.get_member(message.from_user.id)
+        if member.status == enums.ChatMemberStatus.OWNER:
+            return True
+        return (
+            member.status == enums.ChatMemberStatus.ADMINISTRATOR
+            and bool(member.privileges)
+            and member.privileges.can_restrict_members
+        )
+    except Exception:
+        return False
+
+
+async def permission_denied(message, action):
+    await message.reply_text(
+        f"{ke(_KE_BLOCK, '🚫')} <b>ʏᴏᴜ ᴅᴏɴ'ᴛ ʜᴀᴠᴇ ᴘᴇʀᴍɪssɪᴏɴ ᴛᴏ {action} sᴏᴍᴇᴏɴᴇ</b>"
+    )
+
+
+@app.on_message(filters.command("ban") & filters.group)
 async def ban_command_handler(client, message):
-    chat = message.chat
-    chat_id = chat.id
-    admin_id = message.from_user.id
-    admin_name = message.from_user.first_name
-    member = await chat.get_member(admin_id)
-    if member.status in [enums.ChatMemberStatus.ADMINISTRATOR, enums.ChatMemberStatus.OWNER] and member.privileges.can_restrict_members:
-        # Extract the user ID from the command or reply
-        if len(message.command) > 1:
-            if message.reply_to_message:
-                user_id = message.reply_to_message.from_user.id
-                first_name = message.reply_to_message.from_user.first_name
-                reason = message.text.split(None, 1)[1]
-            else:
-                try:
-                    user_id = int(message.command[1])
-                    first_name = "User"
-                except:
-                    user_obj = await get_userid_from_username(message.command[1])
-                    if not user_obj:
-                        return await message.reply_text("I can't find that user")
-                    user_id = user_obj[0]
-                    first_name = user_obj[1]
-                reason = message.text.partition(message.command[1])[2] or None
-        elif message.reply_to_message:
-            user_id = message.reply_to_message.from_user.id
-            first_name = message.reply_to_message.from_user.first_name
-            reason = None
-        else:
-            return await message.reply_text("Please specify a valid user or reply to that user's message")
-        
-        msg_text, result = await ban_user(user_id, first_name, admin_id, admin_name, chat_id, reason)
-        await message.reply_text(msg_text)
-    else:
-        await message.reply_text(f"{ke(_KE_BLOCK,'🚫')} <b>ʏᴏᴜ ᴅᴏɴ'ᴛ ʜᴀᴠᴇ ᴘᴇʀᴍɪssɪᴏɴ ᴛᴏ ʙᴀɴ sᴏᴍᴇᴏɴᴇ</b>")
+    if not await has_restrict_permission(message):
+        return await permission_denied(message, "ban")
 
-@app.on_message(filters.command(["unban"]))
+    target = await get_target(message)
+    if not target:
+        return await message.reply_text(
+            "Please specify a valid user or reply to that user's message"
+        )
+
+    user_id, first_name = target
+    reason = None
+    if message.reply_to_message:
+        reason = message.text.split(None, 1)[1] if len(message.command) > 1 else None
+    elif len(message.command) > 2:
+        reason = " ".join(message.command[2:])
+
+    text, success = await ban_user(
+        user_id, first_name, message.from_user.id,
+        message.from_user.first_name, message.chat.id, reason
+    )
+    await message.reply_text(text)
+
+
+@app.on_message(filters.command("unban") & filters.group)
 async def unban_command_handler(client, message):
-    chat = message.chat
-    chat_id = chat.id
-    admin_id = message.from_user.id
-    admin_name = message.from_user.first_name
-    member = await chat.get_member(admin_id)
-    if member.status in [enums.ChatMemberStatus.ADMINISTRATOR, enums.ChatMemberStatus.OWNER] and member.privileges.can_restrict_members:
-        # Extract the user ID from the command or reply
-        if len(message.command) > 1:
-            try:
-                user_id = int(message.command[1])
-                first_name = "User"
-            except:
-                user_obj = await get_userid_from_username(message.command[1])
-                if not user_obj:
-                    return await message.reply_text("I can't find that user")
-                user_id = user_obj[0]
-                first_name = user_obj[1]
-        elif message.reply_to_message:
-            user_id = message.reply_to_message.from_user.id
-            first_name = message.reply_to_message.from_user.first_name
-        else:
-            return await message.reply_text("Please specify a valid user or reply to that user's message")
-        
-        msg_text = await unban_user(user_id, first_name, admin_id, admin_name, chat_id)
-        await message.reply_text(msg_text)
-    else:
-        await message.reply_text(f"{ke(_KE_BLOCK,'🚫')} <b>ʏᴏᴜ ᴅᴏɴ'ᴛ ʜᴀᴠᴇ ᴘᴇʀᴍɪssɪᴏɴ ᴛᴏ ᴜɴʙᴀɴ sᴏᴍᴇᴏɴᴇ</b>")
+    if not await has_restrict_permission(message):
+        return await permission_denied(message, "unban")
 
-@app.on_message(filters.command(["mute"]))
+    target = await get_target(message)
+    if not target:
+        return await message.reply_text(
+            "Please specify a valid user or reply to that user's message"
+        )
+
+    user_id, first_name = target
+    text = await unban_user(
+        user_id, first_name, message.from_user.id,
+        message.from_user.first_name, message.chat.id
+    )
+    await message.reply_text(text)
+
+
+@app.on_message(filters.command("mute") & filters.group)
 async def mute_command_handler(client, message):
-    chat = message.chat
-    chat_id = chat.id
-    admin_id = message.from_user.id
-    admin_name = message.from_user.first_name
-    member = await chat.get_member(admin_id)
-    if member.status in [enums.ChatMemberStatus.ADMINISTRATOR, enums.ChatMemberStatus.OWNER] and member.privileges.can_restrict_members:
-        # Extract the user ID from the command or reply
-        if len(message.command) > 1:
-            if message.reply_to_message:
-                user_id = message.reply_to_message.from_user.id
-                first_name = message.reply_to_message.from_user.first_name
-                reason = message.text.split(None, 1)[1]
-            else:
-                try:
-                    user_id = int(message.command[1])
-                    first_name = "User"
-                except:
-                    user_obj = await get_userid_from_username(message.command[1])
-                    if not user_obj:
-                        return await message.reply_text("I can't find that user")
-                    user_id = user_obj[0]
-                    first_name = user_obj[1]
-                reason = message.text.partition(message.command[1])[2] or None
-        elif message.reply_to_message:
-            user_id = message.reply_to_message.from_user.id
-            first_name = message.reply_to_message.from_user.first_name
-            reason = None
-        else:
-            return await message.reply_text("Please specify a valid user or reply to that user's message")
-        
-        msg_text, result = await mute_user(user_id, first_name, admin_id, admin_name, chat_id, reason)
-        await message.reply_text(msg_text)
-    else:
-        await message.reply_text(f"{ke(_KE_BLOCK,'🚫')} <b>ʏᴏᴜ ᴅᴏɴ'ᴛ ʜᴀᴠᴇ ᴘᴇʀᴍɪssɪᴏɴ ᴛᴏ ᴍᴜᴛᴇ sᴏᴍᴇᴏɴᴇ</b>")
+    if not await has_restrict_permission(message):
+        return await permission_denied(message, "mute")
 
-@app.on_message(filters.command(["unmute"]))
+    target = await get_target(message)
+    if not target:
+        return await message.reply_text(
+            "Please specify a valid user or reply to that user's message"
+        )
+
+    user_id, first_name = target
+    reason = None
+    if message.reply_to_message:
+        reason = message.text.split(None, 1)[1] if len(message.command) > 1 else None
+    elif len(message.command) > 2:
+        reason = " ".join(message.command[2:])
+
+    text, success = await mute_user(
+        user_id, first_name, message.from_user.id,
+        message.from_user.first_name, message.chat.id, reason
+    )
+    await message.reply_text(text)
+
+
+@app.on_message(filters.command("unmute") & filters.group)
 async def unmute_command_handler(client, message):
-    chat = message.chat
-    chat_id = chat.id
-    admin_id = message.from_user.id
-    admin_name = message.from_user.first_name
-    member = await chat.get_member(admin_id)
-    if member.status in [enums.ChatMemberStatus.ADMINISTRATOR, enums.ChatMemberStatus.OWNER] and member.privileges.can_restrict_members:
-        # Extract the user ID from the command or reply
-        if len(message.command) > 1:
-            try:
-                user_id = int(message.command[1])
-                first_name = "User"
-            except:
-                user_obj = await get_userid_from_username(message.command[1])
-                if not user_obj:
-                    return await message.reply_text("I can't find that user")
-                user_id = user_obj[0]
-                first_name = user_obj[1]
-        elif message.reply_to_message:
-            user_id = message.reply_to_message.from_user.id
-            first_name = message.reply_to_message.from_user.first_name
-        else:
-            return await message.reply_text("Please specify a valid user or reply to that user's message")
-        
-        msg_text = await unmute_user(user_id, first_name, admin_id, admin_name, chat_id)
-        await message.reply_text(msg_text)
-    else:
-        await message.reply_text(f"{ke(_KE_BLOCK,'🚫')} <b>ʏᴏᴜ ᴅᴏɴ'ᴛ ʜᴀᴠᴇ ᴘᴇʀᴍɪssɪᴏɴ ᴛᴏ ᴜɴᴍᴜᴛᴇ sᴏᴍᴇᴏɴᴇ</b>")
+    if not await has_restrict_permission(message):
+        return await permission_denied(message, "unmute")
 
-@app.on_message(filters.command(["tmute"]))
+    target = await get_target(message)
+    if not target:
+        return await message.reply_text(
+            "Please specify a valid user or reply to that user's message"
+        )
+
+    user_id, first_name = target
+    text = await unmute_user(
+        user_id, first_name, message.from_user.id,
+        message.from_user.first_name, message.chat.id
+    )
+    await message.reply_text(text)
+
+
+def parse_duration(value):
+    if len(value) < 2 or not value[:-1].isdigit():
+        return None
+    amount = int(value[:-1])
+    if amount <= 0:
+        return None
+    unit = value[-1].lower()
+    if unit == "m":
+        return datetime.timedelta(minutes=amount)
+    if unit == "h":
+        return datetime.timedelta(hours=amount)
+    if unit == "d":
+        return datetime.timedelta(days=amount)
+    return None
+
+
+@app.on_message(filters.command("tmute") & filters.group)
 async def tmute_command_handler(client, message):
-    chat = message.chat
-    chat_id = chat.id
-    admin_id = message.from_user.id
-    admin_name = message.from_user.first_name
-    member = await chat.get_member(admin_id)
-    if member.status in [enums.ChatMemberStatus.ADMINISTRATOR, enums.ChatMemberStatus.OWNER] and member.privileges.can_restrict_members:
-        # Extract the user ID from the command or reply
-        if len(message.command) > 1:
-            if message.reply_to_message:
-                user_id = message.reply_to_message.from_user.id
-                first_name = message.reply_to_message.from_user.first_name
-                time = message.text.split(None, 1)[1]
+    if not await has_restrict_permission(message):
+        return await permission_denied(message, "mute")
 
-                try:
-                    time_amount = int(time[:-1])
-                except:
-                    return await message.reply_text("Wrong format!!\nFormat: `/tmute 2m`")
-
-                if time[-1] == "m":
-                    mute_duration = datetime.timedelta(minutes=time_amount)
-                elif time[-1] == "h":
-                    mute_duration = datetime.timedelta(hours=time_amount)
-                elif time[-1] == "d":
-                    mute_duration = datetime.timedelta(days=time_amount)
-                else:
-                    return await message.reply_text("Wrong format!!\nFormat:\nm: Minutes\nh: Hours\nd: Days")
-            else:
-                try:
-                    user_id = int(message.command[1])
-                    first_name = "User"
-                except:
-                    user_obj = await get_userid_from_username(message.command[1])
-                    if not user_obj:
-                        return await message.reply_text("I can't find that user")
-                    user_id = user_obj[0]
-                    first_name = user_obj[1]
-
-                time = message.text.partition(message.command[1])[2].strip()
-                try:
-                    time_amount = int(time[:-1])
-                except:
-                    return await message.reply_text("Wrong format!!\nFormat: `/tmute 2m`")
-
-                if time[-1] == "m":
-                    mute_duration = datetime.timedelta(minutes=time_amount)
-                elif time[-1] == "h":
-                    mute_duration = datetime.timedelta(hours=time_amount)
-                elif time[-1] == "d":
-                    mute_duration = datetime.timedelta(days=time_amount)
-                else:
-                    return await message.reply_text("Wrong format!!\nFormat:\nm: Minutes\nh: Hours\nd: Days")
-        else:
-            return await message.reply_text("Please specify a valid user or reply to that user's message\nFormat: /tmute <username> <time>")
-        
-        msg_text, result = await mute_user(user_id, first_name, admin_id, admin_name, chat_id, reason=None, time=mute_duration)
-        await message.reply_text(msg_text)
+    if message.reply_to_message and message.reply_to_message.from_user:
+        target = (
+            message.reply_to_message.from_user.id,
+            message.reply_to_message.from_user.first_name,
+        )
+        duration_arg = message.command[1] if len(message.command) > 1 else None
     else:
-        await message.reply_text("You don't have permission to mute someone")
+        target = await get_target(message)
+        duration_arg = message.command[2] if len(message.command) > 2 else None
+
+    if not target or not duration_arg:
+        return await message.reply_text(
+            "Please specify a user and duration.\nFormat: `/tmute @username 2m` or reply with `/tmute 2m`"
+        )
+
+    duration = parse_duration(duration_arg)
+    if not duration:
+        return await message.reply_text(
+            "Wrong format! Use a positive duration such as 2m, 3h, or 1d."
+        )
+
+    user_id, first_name = target
+    text, success = await mute_user(
+        user_id, first_name, message.from_user.id,
+        message.from_user.first_name, message.chat.id,
+        reason=None, time=duration
+    )
+    await message.reply_text(text)
