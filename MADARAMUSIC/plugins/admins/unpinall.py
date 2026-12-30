@@ -1,102 +1,264 @@
 # -----------------------------------------------
-# 🔸 SHUBH MUSIC BOT
-# 🔹 Developed & Owned by: MADARA
-# 📅 Copyright © 2025 – All Rights Reserved
+# 🔸 VOIDRYN MUSIC
+# 🔹 Developed & Owned by: VOIDRYN
+# 📅 Copyright © 2026 – All Rights Reserved
 # -----------------------------------------------
+
 from pyrogram import filters, enums
 from pyrogram.types import (
     InlineKeyboardButton,
     InlineKeyboardMarkup,
-    ChatPermissions
 )
-from pyrogram.errors.exceptions.bad_request_400 import (
-    ChatAdminRequired,
-    UserAdminInvalid,
-    BadRequest
-)
-import datetime
+
 from MADARAMUSIC import app
 
-# ── KripanshEmojis_by_fStikBot pack IDs ──
-_KE_OK    = 6129812419028982717   # ✅
-_KE_WARN  = 6129782440157256336   # ⚠️
-_KE_CROWN = 6129705083501293112   # 👑
-_KE_BLOCK = 6129840374971112593   # 🚫
-_KE_FIRE  = 6129792056589031358   # 🔥
 
-def ke(eid, fb):
-    return fb
+# -----------------------------------------------
+# INDIVIDUAL UNPIN CALLBACK
+# -----------------------------------------------
 
+@app.on_callback_query(
+    filters.regex(r"^unpin")
+)
+async def unpin_callback(client, query):
 
-@app.on_callback_query(filters.regex(r"^unpin"))
-async def unpin_callbacc(client, CallbackQuery):
-    user_id = CallbackQuery.from_user.id
-    name = CallbackQuery.from_user.first_name
-    chat_id = CallbackQuery.message.chat.id
-    member = await app.get_chat_member(chat_id, user_id)
-    if member.status == enums.ChatMemberStatus.ADMINISTRATOR or member.status == enums.ChatMemberStatus.OWNER:
-        if member.privileges.can_pin_messages:
-            pass
-        else:
-            await CallbackQuery.answer("⚠️ You dont have rights, baka!", show_alert=True)
-            return
-    else:
-        await CallbackQuery.answer("⚠️ You dont have rights, baka!", show_alert=True)
-        return
-    
-    msg_id = CallbackQuery.data.split("=")[1]
+    user_id = query.from_user.id
+    chat_id = query.message.chat.id
+
     try:
-        msg_id = int(msg_id)
-    except:
-        if msg_id == "yes":
-            await client.unpin_all_chat_messages(chat_id)
-            textt = "I have unpinned all the pinned messages"
-        else:
-            textt = "Ok, i wont unpin all the messages"
+        member = await client.get_chat_member(
+            chat_id,
+            user_id,
+        )
 
-        await CallbackQuery.message.edit_caption(
-            textt,
-            reply_markup=InlineKeyboardMarkup(
-                [
-                    [InlineKeyboardButton(text="Delete", callback_data="delete_btn=admin")]
-                ]
+        if member.status not in (
+            enums.ChatMemberStatus.ADMINISTRATOR,
+            enums.ChatMemberStatus.OWNER,
+        ):
+            return await query.answer(
+                "🚫 You don't have permission to unpin messages.",
+                show_alert=True,
             )
+
+        if (
+            member.status != enums.ChatMemberStatus.OWNER
+            and not member.privileges.can_pin_messages
+        ):
+            return await query.answer(
+                "🚫 You don't have permission to unpin messages.",
+                show_alert=True,
+            )
+
+    except Exception:
+        return await query.answer(
+            "Unable to verify your permissions.",
+            show_alert=True,
+        )
+
+    parts = query.data.split("=", 1)
+
+    if len(parts) != 2:
+        return await query.answer(
+            "Invalid callback.",
+            show_alert=True,
+        )
+
+    value = parts[1]
+
+    if value == "yes":
+        try:
+            await client.unpin_all_chat_messages(chat_id)
+
+            await query.message.edit_text(
+                "✅ Successfully unpinned all messages."
+            )
+
+        except Exception:
+            await query.answer(
+                "❌ Unable to unpin all messages.",
+                show_alert=True,
+            )
+
+        return
+
+    if value == "no":
+        await query.message.edit_text(
+            "❌ Unpin operation cancelled."
         )
         return
-        
-    await client.unpin_chat_message(chat_id, msg_id)
-    await CallbackQuery.message.edit_caption(
-        "unpinned!!", 
-        reply_markup=InlineKeyboardMarkup(
-            [
-                [InlineKeyboardButton(text="Delete", callback_data="delete_btn=admin")]
-            ]
+
+    try:
+        message_id = int(value)
+
+        await client.unpin_chat_message(
+            chat_id,
+            message_id,
         )
+
+        await query.message.edit_text(
+            "✅ Message unpinned successfully."
+        )
+
+    except Exception:
+        await query.answer(
+            "❌ Unable to unpin this message.",
+            show_alert=True,
+        )
+
+
+# -----------------------------------------------
+# UNPIN ALL COMMAND
+# -----------------------------------------------
+
+@app.on_message(
+    filters.command("unpinall") & filters.group
+)
+async def unpin_command_handler(client, message):
+
+    if not message.from_user:
+        return
+
+    chat_id = message.chat.id
+    admin_id = message.from_user.id
+
+    try:
+        member = await client.get_chat_member(
+            chat_id,
+            admin_id,
+        )
+
+        if member.status not in (
+            enums.ChatMemberStatus.ADMINISTRATOR,
+            enums.ChatMemberStatus.OWNER,
+        ):
+            return await message.reply_text(
+                "🚫 You don't have permission to unpin messages."
+            )
+
+        if (
+            member.status != enums.ChatMemberStatus.OWNER
+            and not member.privileges.can_pin_messages
+        ):
+            return await message.reply_text(
+                "🚫 You don't have permission to unpin messages."
+            )
+
+    except Exception:
+        return await message.reply_text(
+            "❌ Unable to verify admin permissions."
+        )
+
+    keyboard = InlineKeyboardMarkup(
+        [
+            [
+                InlineKeyboardButton(
+                    "✅ YES",
+                    callback_data=f"unpinall=yes",
+                ),
+                InlineKeyboardButton(
+                    "❌ NO",
+                    callback_data=f"unpinall=no",
+                ),
+            ]
+        ]
     )
 
-@app.on_message(filters.command(["unpinall"]))
-async def unpin_command_handler(client, message):
-    chat = message.chat
-    chat_id = chat.id
-    admin_id = message.from_user.id
-    admin_name = message.from_user.first_name
-    member = await chat.get_member(admin_id)
-    if member.status == enums.ChatMemberStatus.ADMINISTRATOR or member.status == enums.ChatMemberStatus.OWNER:
-        if member.privileges.can_pin_messages:
-            pass
-        else:
-            return await message.reply_text(f"{ke(_KE_BLOCK,'🚫')} <b>ʏᴏᴜ ᴅᴏɴ'ᴛ ʜᴀᴠᴇ ᴘᴇʀᴍɪssɪᴏɴ ᴛᴏ ᴜɴᴘɪɴ sᴏᴍᴇᴛʜɪɴɢ</b>")
-    else:
-        return await message.reply_text(f"{ke(_KE_BLOCK,'🚫')} <b>ʏᴏᴜ ᴅᴏɴ'ᴛ ʜᴀᴠᴇ ᴘᴇʀᴍɪssɪᴏɴ ᴛᴏ ᴜɴᴘɪɴ sᴏᴍᴇᴛʜɪɴɢ</b>")
+    # Store requester ID in callback data
+    keyboard = InlineKeyboardMarkup(
+        [
+            [
+                InlineKeyboardButton(
+                    "✅ YES",
+                    callback_data=f"unpinall=yes:{admin_id}",
+                ),
+                InlineKeyboardButton(
+                    "❌ NO",
+                    callback_data=f"unpinall=no:{admin_id}",
+                ),
+            ]
+        ]
+    )
 
     await message.reply_text(
-        f"{ke(_KE_WARN,'⚠️')} {ke(_KE_FIRE,'🔥')} <b>ᴀʀᴇ ʏᴏᴜ sᴜʀᴇ ʏᴏᴜ ᴡᴀɴᴛ ᴛᴏ ᴜɴᴘɪɴ ᴀʟʟ ᴛʜᴇ ᴘɪɴɴᴇᴅ ᴍᴇssᴀɢᴇs ɪɴ ᴛʜɪs ᴄʜᴀᴛ?</b>",
-        reply_markup=InlineKeyboardMarkup(
-            [   
-                [
-                    InlineKeyboardButton(text="𝗬𝗘𝗦", callback_data="unpinall=yes"),
-                    InlineKeyboardButton(text="𝗡𝗢", callback_data="unpinall=no")
-                ]
-            ]
-        )
+        "⚠️ **VOIDRYN MUSIC — UNPIN ALL**\n\n"
+        "Are you sure you want to unpin all pinned "
+        "messages in this group?",
+        reply_markup=keyboard,
     )
+
+
+# -----------------------------------------------
+# SECURE CONFIRMATION CALLBACK
+# -----------------------------------------------
+
+@app.on_callback_query(
+    filters.regex(r"^unpinall=(yes|no):(\d+)$")
+)
+async def unpinall_confirmation(client, query):
+
+    action = query.matches[0].group(1)
+    requester_id = int(query.matches[0].group(2))
+    chat_id = query.message.chat.id
+
+    if query.from_user.id != requester_id:
+        return await query.answer(
+            "This confirmation is not for you.",
+            show_alert=True,
+        )
+
+    try:
+        member = await client.get_chat_member(
+            chat_id,
+            query.from_user.id,
+        )
+
+        if member.status not in (
+            enums.ChatMemberStatus.ADMINISTRATOR,
+            enums.ChatMemberStatus.OWNER,
+        ):
+            return await query.answer(
+                "Admin permission required.",
+                show_alert=True,
+            )
+
+        if (
+            member.status != enums.ChatMemberStatus.OWNER
+            and not member.privileges.can_pin_messages
+        ):
+            return await query.answer(
+                "Pin permission required.",
+                show_alert=True,
+            )
+
+    except Exception:
+        return await query.answer(
+            "Unable to verify permissions.",
+            show_alert=True,
+        )
+
+    if action == "no":
+        await query.message.edit_text(
+            "❌ Unpin operation cancelled."
+        )
+        return await query.answer("Cancelled.")
+
+    await query.answer("Unpinning all messages...")
+
+    try:
+        await client.unpin_all_chat_messages(chat_id)
+
+        await query.message.edit_text(
+            "✅ **VOIDRYN MUSIC**\n\n"
+            "All pinned messages have been unpinned."
+        )
+
+    except Exception:
+        await query.message.edit_text(
+            "❌ Unable to unpin all messages. "
+            "Please check the bot's permissions."
+        )
+
+
+# -----------------------------------------------
+# END OF VOIDRYN UNPIN ALL
+# -----------------------------------------------
