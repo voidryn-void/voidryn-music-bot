@@ -1,117 +1,267 @@
 # -----------------------------------------------
-# 🔸 SHUBH MUSIC BOT
-# 🔹 Developed & Owned by: MADARA
-# 📅 Copyright © 2025 – All Rights Reserved
+# 🔸 VOIDRYN MUSIC
+# 🔹 Developed & Owned by: VOIDRYN
+# 📅 Copyright © 2026 – All Rights Reserved
 # -----------------------------------------------
-from pyrogram import Client, filters
-from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
-import aiohttp
-import re
+
 import os
+import base64
+import asyncio
+import aiohttp
+
+from pyrogram import filters
+from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
+
 from MADARAMUSIC import app
 
 
+# -----------------------------------------------
+# GOOGLE CUSTOM SEARCH CONFIG
+# -----------------------------------------------
+
+GOOGLE_API_KEY = os.getenv("GOOGLE_CSE_API_KEY", "")
+GOOGLE_CSE_ID = os.getenv(
+    "GOOGLE_CSE_ID",
+    "ec8db9e1f9e41e65e",
+)
+
+SEARCH_URL = (
+    "https://www.googleapis.com/customsearch/v1"
+)
+
+TIMEOUT = aiohttp.ClientTimeout(total=20)
+
+
+# -----------------------------------------------
+# HELPERS
+# -----------------------------------------------
+
+def encode_query(query):
+    return base64.urlsafe_b64encode(
+        query.encode("utf-8")
+    ).decode("utf-8").rstrip("=")
+
+
+def decode_query(query):
+    padding = "=" * (-len(query) % 4)
+    return base64.urlsafe_b64decode(
+        query + padding
+    ).decode("utf-8")
+
+
+def make_keyboard(start, query, total_results):
+
+    encoded = encode_query(query)
+    buttons = []
+
+    navigation = []
+
+    if start > 1:
+        navigation.append(
+            InlineKeyboardButton(
+                "◀️ Previous",
+                callback_data=f"gs|{max(1, start - 10)}|{encoded}",
+            )
+        )
+
+    if start + 10 <= total_results and start < 91:
+        navigation.append(
+            InlineKeyboardButton(
+                "Next ▶️",
+                callback_data=f"gs|{start + 10}|{encoded}",
+            )
+        )
+
+    if navigation:
+        buttons.append(navigation)
+
+    return InlineKeyboardMarkup(buttons) if buttons else None
+
+
+async def search_google(query, start):
+
+    if not GOOGLE_API_KEY:
+        raise ValueError(
+            "Google API key is not configured."
+        )
+
+    params = {
+        "key": GOOGLE_API_KEY,
+        "cx": GOOGLE_CSE_ID,
+        "q": query,
+        "start": start,
+        "num": 10,
+    }
+
+    async with aiohttp.ClientSession(
+        timeout=TIMEOUT
+    ) as session:
+
+        async with session.get(
+            SEARCH_URL,
+            params=params,
+        ) as response:
+
+            data = await response.json()
+
+            if response.status != 200:
+                error = data.get("error", {})
+                raise ValueError(
+                    error.get(
+                        "message",
+                        "Google Search API request failed.",
+                    )
+                )
+
+            return data
+
+
+def format_results(data):
+
+    items = data.get("items", [])
+
+    if not items:
+        return "❌ No results found."
+
+    result = "🔎 **VOIDRYN MUSIC — SEARCH RESULTS**\n\n"
+    seen_links = set()
+
+    for item in items:
+
+        title = item.get("title", "Untitled")
+        link = item.get("link", "")
+
+        if not link or link in seen_links:
+            continue
+
+        seen_links.add(link)
+
+        result += (
+            f"📌 **{title}**\n"
+            f"{link}\n\n"
+        )
+
+    return result or "❌ No results found."
+
+
+# -----------------------------------------------
+# SEARCH COMMAND
+# -----------------------------------------------
+
 @app.on_message(filters.command("tg"))
-async def search_command(_, message):
-    msg = await message.reply("Searching...")
-    async with aiohttp.ClientSession() as session:
-        start = 1
-        async with session.get(
-            f"https://content-customsearch.googleapis.com/customsearch/v1?cx=ec8db9e1f9e41e65e&q={message.text.split()[1]}&key=AIzaSyAa8yy0GdcGPHdtD083HiGGx_S0vMPScDM&start={start}",
-            headers={"x-referer": "https://explorer.apis.google.com"},
-        ) as r:
-            response = await r.json()
-            result = ""
+async def search_command(client, message):
 
-            if not response.get("items"):
-                return await msg.edit("No results found!")
+    if len(message.command) < 2:
+        return await message.reply_text(
+            "🔎 Usage: `/tg search query`"
+        )
 
-            for item in response["items"]:
-                title = item["title"]
-                link = item["link"]
-                if "/s" in item["link"]:
-                    link = item["link"].replace("/s", "")
-                elif re.search(r"\/\d", item["link"]):
-                    link = re.sub(r"\/\d", "", item["link"])
-                if "?" in link:
-                    link = link.split("?")[0]
-                if link in result:
-                    # remove duplicates
-                    continue
-                result += f"{title}\n{link}\n\n"
+    query = message.text.split(None, 1)[1].strip()
 
-            prev_and_next_btns = [
-                [InlineKeyboardButton("▶️Next▶️", callback_data=f"next {start+10} {message.text.split()[1]}")]
-            ]
-            await msg.edit(result, reply_markup=InlineKeyboardMarkup(prev_and_next_btns), disable_web_page_preview=True)
-            await session.close()
+    if len(query) > 32:
+        return await message.reply_text(
+            "⚠️ Search query maximum 32 characters rakho."
+        )
 
+    msg = await message.reply_text(
+        "⏳ Searching Google..."
+    )
 
-@app.on_callback_query(filters.regex(r"prev (.*) (.*)"))
-async def prev_callback(_, callback_query):
-    start = int(callback_query.data.split()[1])
-    async with aiohttp.ClientSession() as session:
-        async with session.get(
-            f"https://content-customsearch.googleapis.com/customsearch/v1?cx=ec8db9e1f9e41e65e&q={(callback_query.data.split()[2]).encode('utf-8')}&key=AIzaSyAa8yy0GdcGPHdtD083HiGGx_S0vMPScDM&start={start}",
-            headers={"x-referer": "https://explorer.apis.google.com"},
-        ) as r:
-            response = await r.json()
-            if response.get("error"):
-                return await callback_query.answer("No more results!")
+    try:
 
-            result = ""
-            for item in response["items"]:
-                title = item["title"]
-                link = item["link"]
-                if "/s" in item["link"]:
-                    link = item["link"].replace("/s", "")
-                elif re.search(r"\/\d", item["link"]):
-                    link = re.sub(r"\/\d", "", item["link"])
-                if "?" in link:
-                    link = link.split("?")[0]
-                if link in result:
-                    # remove duplicates
-                    continue
-                result += f"{title}\n{link}\n\n"
+        data = await search_google(query, 1)
 
-            prev_and_next_btns = [
-                [InlineKeyboardButton("◀️Prev◀️", callback_data=f"prev {start-10} {(callback_query.data.split()[2]).decode('utf-8')}"),
-                 InlineKeyboardButton("▶️Next▶️", callback_data=f"next {start+10} {(callback_query.data.split()[2]).decode('utf-8')}")]
-            ]
-            await callback_query.edit_message_text(result, reply_markup=InlineKeyboardMarkup(prev_and_next_btns), disable_web_page_preview=True)
-            await session.close()
+        items = data.get("items", [])
+
+        if not items:
+            return await msg.edit_text(
+                "❌ No results found."
+            )
+
+        total = int(
+            data.get(
+                "searchInformation", {}
+            ).get("totalResults", 0)
+        )
+
+        await msg.edit_text(
+            format_results(data),
+            reply_markup=make_keyboard(
+                1,
+                query,
+                total,
+            ),
+            disable_web_page_preview=True,
+        )
+
+    except Exception as error:
+
+        await msg.edit_text(
+            f"❌ Search failed: {error}"
+        )
 
 
-@app.on_callback_query(filters.regex(r"next (.*) (.*)"))
-async def next_callback(_, callback_query):
-    start = int(callback_query.data.split()[1])
-    async with aiohttp.ClientSession() as session:
-        async with session.get(
-            f"https://content-customsearch.googleapis.com/customsearch/v1?cx=ec8db9e1f9e41e65e&q={(callback_query.data.split()[2]).encode('utf-8')}&key=AIzaSyAa8yy0GdcGPHdtD083HiGGx_S0vMPScDM&start={start}",
-            headers={"x-referer": "https://explorer.apis.google.com"},
-        ) as r:
-            response = await r.json()
-            if response["searchInformation"]["totalResults"] == "0":
-                return await callback_query.answer("No more results!")
+# -----------------------------------------------
+# PREVIOUS / NEXT CALLBACK
+# -----------------------------------------------
 
-            result = ""
-            for item in response["items"]:
-                title = item["title"]
-                link = item["link"]
-                if "/s" in item["link"]:
-                    link = item["link"].replace("/s", "")
-                elif re.search(r"\/\d", item["link"]):
-                    link = re.sub(r"\/\d", "", item["link"])
-                if "?" in link:
-                    link = link.split("?")[0]
-                if link in result:
-                    # remove duplicates
-                    continue
-                result += f"{title}\n{link}\n\n"
+@app.on_callback_query(
+    filters.regex(r"^gs\|(\d+)\|([A-Za-z0-9_\-]+)$")
+)
+async def search_navigation(client, query):
 
-            prev_and_next_btns = [
-                [InlineKeyboardButton("◀️Prev◀️", callback_data=f"prev {start-10} {(callback_query.data.split()[2]).decode('utf-8')}"),
-                 InlineKeyboardButton("▶️Next▶️", callback_data=f"next {start+10} {(callback_query.data.split()[2]).decode('utf-8')}")]
-            ]
-            await callback_query.edit_message_text(result, reply_markup=InlineKeyboardMarkup(prev_and_next_btns), disable_web_page_preview=True)
-            await session.close()
+    try:
+
+        start = int(query.matches[0].group(1))
+        search_query = decode_query(
+            query.matches[0].group(2)
+        )
+
+        if start < 1 or start > 91:
+            return await query.answer(
+                "No more results.",
+                show_alert=True,
+            )
+
+        await query.answer("Loading results...")
+
+        data = await search_google(
+            search_query,
+            start,
+        )
+
+        items = data.get("items", [])
+
+        if not items:
+            return await query.answer(
+                "No more results found.",
+                show_alert=True,
+            )
+
+        total = int(
+            data.get(
+                "searchInformation", {}
+            ).get("totalResults", 0)
+        )
+
+        await query.message.edit_text(
+            format_results(data),
+            reply_markup=make_keyboard(
+                start,
+                search_query,
+                total,
+            ),
+            disable_web_page_preview=True,
+        )
+
+    except Exception as error:
+
+        await query.answer(
+            f"Search failed: {error}",
+            show_alert=True,
+        )
+
+
+# -----------------------------------------------
+# END OF VOIDRYN GROUP SEARCH
+# -----------------------------------------------
