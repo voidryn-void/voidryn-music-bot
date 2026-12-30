@@ -44,10 +44,9 @@ from strings import get_string
 # ================================
 welcome_db = db.welcome_config 
 
-YUMI_PICS = [
-"https://files.catbox.moe/95stut.jpg",
-"https://files.catbox.moe/aqzdyz.jpg",  
-
+# VOIDRYN welcome images. Set START_IMG_URL in private environment variables.
+YUMI_PICS = config.START_IMG_URLS or [
+    "https://files.catbox.moe/aqzdyz.jpg"
 ]
 
 GREET = [
@@ -108,7 +107,7 @@ async def reset_welcome_msg(client, message):
     if result.deleted_count:
         await message.reply_text(
             f"✅ <b>{msg_type.replace('_', ' ').upper()} reset!</b>\n"
-            "<i>Bot will now use the default start message from en.yml (with new Crypto & UPI features).</i>"
+            "<i>Bot will now use the default VOIDRYN welcome message.</i>"
         )
     else:
         await message.reply_text(
@@ -164,11 +163,11 @@ async def start_pm(client, message: Message, _):
     await asyncio.sleep(0.1)
     await loading_1.edit_text("<b>ᴅɪηɢ ᴅᴏηɢ...❤️‍🔥</b>")
     await asyncio.sleep(0.1)
-    await loading_1.edit_text("<b>sʜᴜʙʜ</b>")
+    await loading_1.edit_text("<b>VOIDRYN</b>")
     await asyncio.sleep(0.1)
-    await loading_1.edit_text("<b>sʜᴜʙʜ 🎵</b>")
+    await loading_1.edit_text("<b>VOIDRYN 🎵</b>")
     await asyncio.sleep(0.1)
-    await loading_1.edit_text("<b>sʜᴜʙʜ ϻᴜsɪᴄ ♪</b>")
+    await loading_1.edit_text("<b>VOIDRYN MUSIC ♪</b>")
     await asyncio.sleep(0.1)
     await loading_1.edit_text("<b>sᴛᴧʀᴛed! 🎶</b>")
     await asyncio.sleep(0.1)
