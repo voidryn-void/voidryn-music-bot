@@ -1,82 +1,135 @@
 # -----------------------------------------------
-# 🔸 SHUBH MUSIC BOT
-# 🔹 Developed & Owned by: MADARA
-# 📅 Copyright © 2025 – All Rights Reserved
+# 🔸 VOIDRYN MUSIC
+# 🔹 Developed & Owned by: VOIDRYN
+# 📅 Copyright © 2026 – All Rights Reserved
 # -----------------------------------------------
+
 import asyncio
-from pyrogram.enums import ChatType, ChatMemberStatus
-from MADARAMUSIC import app
+
 from pyrogram import filters
+from pyrogram.enums import ChatType
+
+from MADARAMUSIC import app
 from MADARAMUSIC.utils.Madara_ban import admin_filter
 
-# ── KripanshEmojis_by_fStikBot pack IDs ──
-_KE_OK    = 6129812419028982717   # ✅
-_KE_WARN  = 6129782440157256336   # ⚠️
-_KE_CROWN = 6129705083501293112   # 👑
-_KE_FIRE  = 6129792056589031358   # 🔥
-_KE_BLOCK = 6129840374971112593   # 🚫
 
-def ke(eid, fb):
-    return fb
+SPAM_CHATS = set()
 
-SPAM_CHATS = []
+MAX_MENTIONS = 20
+BATCH_SIZE = 5
+SEND_DELAY = 2
 
 
-@app.on_message(filters.command(["mention", "all"]) & filters.group & admin_filter)
-async def tag_all_users(_,message): 
-    replied = message.reply_to_message  
-    if len(message.command) < 2 and not replied:
-        await message.reply_text(f"{ke(_KE_CROWN,'👑')} <b>ʀᴇᴘʟʏ ᴛᴏ ᴀ ᴍᴇssᴀɢᴇ ᴏʀ ɢɪᴠᴇ sᴏᴍᴇ ᴛᴇxᴛ ᴛᴏ ᴛᴀɢ ᴀʟʟ</b>")
-        return                  
-    if replied:
-        SPAM_CHATS.append(message.chat.id)      
-        usernum= 0
-        usertxt = ""
-        async for m in app.get_chat_members(message.chat.id): 
-            if message.chat.id not in SPAM_CHATS:
-                break       
-            usernum += 5
-            usertxt += f"\n⊚ [{m.user.first_name}](tg://user?id={m.user.id})\n"
-            if usernum == 1:
-                await replied.reply_text(usertxt)
-                await asyncio.sleep(2)
-                usernum = 0
-                usertxt = ""
-        try :
-            SPAM_CHATS.remove(message.chat.id)
-        except Exception:
-            pass
-    else:
-        text = message.text.split(None, 1)[1]
-        
-        SPAM_CHATS.append(message.chat.id)
-        usernum= 0
-        usertxt = ""
-        async for m in app.get_chat_members(message.chat.id):       
-            if message.chat.id not in SPAM_CHATS:
-                break 
-            usernum += 1
-            usertxt += f"\n⊚ [{m.user.first_name}](tg://user?id={m.user.id})\n"
-            if usernum == 5:
-                await app.send_message(message.chat.id,f'{text}\n{usertxt}')
-                await asyncio.sleep(2)
-                usernum = 0
-                usertxt = ""                          
-        try :
-            SPAM_CHATS.remove(message.chat.id)
-        except Exception:
-            pass        
-           
-@app.on_message(filters.command("alloff") & ~filters.private)
-async def cancelcmd(_, message):
+@app.on_message(
+    filters.command(["mention", "all"])
+    & filters.group
+    & admin_filter
+)
+async def tag_all_users(client, message):
+
     chat_id = message.chat.id
-    if chat_id in SPAM_CHATS:
-        try :
-            SPAM_CHATS.remove(chat_id)
-        except Exception:
-            pass   
-        return await message.reply_text(f"{ke(_KE_OK,'✅')} <b>ᴛᴀɢ ᴀʟʟ sᴜᴄᴄᴇssғᴜʟʟʏ sᴛᴏᴘᴘᴇᴅ!</b>")
+    replied = message.reply_to_message
 
-    else:
-        await message.reply_text(f"{ke(_KE_WARN,'⚠️')} <b>ɴᴏ ᴘʀᴏᴄᴇss ᴏɴɢᴏɪɴɢ!</b>")  
-        return       
+    if chat_id in SPAM_CHATS:
+        return await message.reply_text(
+            "⚠️ A tagging process is already running!"
+        )
+
+    if len(message.command) < 2 and not replied:
+        return await message.reply_text(
+            "👑 Reply to a message or provide text to mention group members."
+        )
+
+    custom_text = None
+
+    if not replied:
+        custom_text = message.text.split(None, 1)[1].strip()
+
+    SPAM_CHATS.add(chat_id)
+
+    try:
+        mentions = []
+        count = 0
+
+        async for member in client.get_chat_members(chat_id):
+
+            if chat_id not in SPAM_CHATS:
+                break
+
+            user = member.user
+
+            if user.is_bot:
+                continue
+
+            mentions.append(
+                f"⊚ [{user.first_name}](tg://user?id={user.id})"
+            )
+
+            count += 1
+
+            if len(mentions) >= BATCH_SIZE:
+                text = "\n".join(mentions)
+
+                if custom_text:
+                    text = f"{custom_text}\n\n{text}"
+
+                if replied:
+                    await replied.reply_text(text)
+                else:
+                    await client.send_message(chat_id, text)
+
+                mentions.clear()
+
+                if count >= MAX_MENTIONS:
+                    break
+
+                await asyncio.sleep(SEND_DELAY)
+
+        if mentions and chat_id in SPAM_CHATS:
+            text = "\n".join(mentions)
+
+            if custom_text:
+                text = f"{custom_text}\n\n{text}"
+
+            if replied:
+                await replied.reply_text(text)
+            else:
+                await client.send_message(chat_id, text)
+
+        if chat_id in SPAM_CHATS:
+            await message.reply_text(
+                f"✅ Mention process completed. Members tagged: {count}"
+            )
+        else:
+            await message.reply_text(
+                f"⚠️ Mention process stopped. Members tagged: {count}"
+            )
+
+    except Exception as e:
+        await message.reply_text(
+            f"❌ Mention failed: {e}"
+        )
+
+    finally:
+        SPAM_CHATS.discard(chat_id)
+
+
+@app.on_message(
+    filters.command("alloff")
+    & filters.group
+    & admin_filter
+)
+async def cancelcmd(client, message):
+
+    chat_id = message.chat.id
+
+    if chat_id in SPAM_CHATS:
+        SPAM_CHATS.discard(chat_id)
+
+        return await message.reply_text(
+            "✅ Tagging process successfully stopped!"
+        )
+
+    return await message.reply_text(
+        "⚠️ No tagging process is running!"
+    )
