@@ -1,9 +1,9 @@
 # -----------------------------------------------
-# 🔸 SHUBH MUSIC BOT
-# 🔹 Developed & Owned by: MADARA
-# 📅 Copyright © 2025 – All Rights Reserved
+# VOIDRYN MUSIC
+# Developed & Owned by: VOIDRYN
 # -----------------------------------------------
 import asyncio
+import config
 from pyrogram import filters
 from pyrogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup
 from MADARAMUSIC import YouTube, app
@@ -112,9 +112,9 @@ async def del_back_playlist(client, CallbackQuery, _):
                 return await CallbackQuery.edit_message_text(f"ғᴀɪʟᴇᴅ.")
             try:
                 if current["vidid"] != exists["vidid"]:
-                    return await CallbackQuery.edit_message.text(_["admin_35"])
+                    return await CallbackQuery.edit_message_text(_["admin_35"])
                 if current["file"] != exists["file"]:
-                    return await CallbackQuery.edit_message.text(_["admin_35"])
+                    return await CallbackQuery.edit_message_text(_["admin_35"])
             except:
                 return await CallbackQuery.edit_message_text(_["admin_36"])
             try:
@@ -128,9 +128,9 @@ async def del_back_playlist(client, CallbackQuery, _):
                 CallbackQuery.from_user.id
                 in upvoters[chat_id][CallbackQuery.message.id]
             ):
-                await CallbackQuery.answer(_["admin_38"], show_alert=True)
+                vote_message = _["admin_38"]
             else:
-                await CallbackQuery.answer(_["admin_39"], show_alert=True)
+                vote_message = _["admin_39"]
             upl = InlineKeyboardMarkup(
                 [
                     [
@@ -141,7 +141,7 @@ async def del_back_playlist(client, CallbackQuery, _):
                     ]
                 ]
             )
-            await CallbackQuery.answer(_["admin_40"], show_alert=True)
+            await CallbackQuery.answer(vote_message, show_alert=True)
             return await CallbackQuery.edit_message_reply_markup(reply_markup=upl)
     else:
         is_non_admin = await is_nonadmin_chat(CallbackQuery.message.chat.id)
