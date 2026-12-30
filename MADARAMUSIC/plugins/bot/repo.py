@@ -1,50 +1,88 @@
-from pyrogram import filters
-from pyrogram.enums import ButtonStyle
-from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
-from MADARAMUSIC import app
-from config import BOT_USERNAME
-from MADARAMUSIC.utils.errors import capture_err
-import httpx
+# -----------------------------------------------
+# 🔸 VOIDRYN MUSIC — REPOSITORY
+# 🔹 Developed & Owned by: VOIDRYN
+# 📅 Copyright © 2026 – All Rights Reserved
+# -----------------------------------------------
 
-start_txt = (
-    "🌟 🎶 <b>sʜᴜʙʜ ᴍᴜsɪᴄ</b> 🎶 🌟\n\n"
-    "✨ ʙᴀᴅᴀ ᴀᴀʏᴀ ʙᴏᴛ sᴛᴀᴛs ᴅᴇᴋʜɴᴇ,\n"
-    "💗 ᴘᴀʜʟᴇ ᴀᴘɴɪ ʟɪɢᴇ ᴋᴇ sᴛᴀᴛs sᴜᴅʜᴀʀ ᴊᴀᴀᴋᴇ !\n\n"
-    "<pre>|| ➡️ ᴜᴩᴛɪᴍᴇ    :  𝟷ʜ:𝟹𝟺ᴍ:𝟻𝟺s\n"
-    " ➡️ sᴛᴏʀᴀɢᴇ  :  𝟸𝟽.𝟺%\n"
-    " ➡️ ᴄᴩᴜ      :  𝟷𝟷.𝟸%\n"
-    " ➡️ ʀᴀᴍ      :  𝟷𝟽.𝟻%||</pre>\n\n"
-    "🌹 ᴘᴏᴡєʀєᴅ ʙʏ» <a href=\"https://t.me/Your_fucker_dad\">𝐌ᴀᴅᴀʀᴀ ⌯</a>\n"
-    "💐 🌸 🎀 ❤️"
+from pyrogram import filters
+from pyrogram.types import (
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+)
+
+from MADARAMUSIC import app
+
+
+# -----------------------------------------------
+# REPOSITORY MESSAGE
+# -----------------------------------------------
+
+START_TXT = (
+    "🌟 🎶 <b>VOIDRYN MUSIC</b> 🎶 🌟\n\n"
+    "✨ Welcome to VOIDRYN MUSIC!\n"
+    "💚 Your powerful music streaming assistant.\n\n"
+    "<pre>"
+    "|| ➡️ STATUS   :  ONLINE\n"
+    " ➡️ PROJECT  :  VOIDRYN MUSIC\n"
+    " ➡️ VERSION  :  1.0\n"
+    " ➡️ PLATFORM :  TELEGRAM ||"
+    "</pre>\n\n"
+    "🌹 ᴘᴏᴡᴇʀᴇᴅ ʙʏ "
+    '<a href="https://t.me/ll_VOIDRYN_DFS_ll">'
+    "VOIDRYN</a>\n"
+    "💐 🌸 🎀 💚"
 )
 
 
-@app.on_message(filters.command("repo"))
-async def start(_, msg):
-    buttons = [
+# -----------------------------------------------
+# REPOSITORY BUTTONS
+# -----------------------------------------------
+
+BUTTONS = InlineKeyboardMarkup(
+    [
         [
             InlineKeyboardButton(
-                text="🌐 ηєᴛᴡᴏʀᴋ",
-                url="https://t.me/+1NRRqUd1replNTM1",
-                style=ButtonStyle.PRIMARY,
+                text="🌐 NETWORK",
+                url="https://t.me/voidryn_is_father",
             ),
             InlineKeyboardButton(
-                text="🏠 ʜᴏϻє",
-                url="https://t.me/MADARA_X_SUPPORT",
-                style=ButtonStyle.SUCCESS,
+                text="🏠 SUPPORT",
+                url="https://t.me/ll_VOIDRYN_DFS_ll",
             ),
         ],
         [
             InlineKeyboardButton(
-                text="👑 ᴍᴀsᴛᴇʀ",
-                url="https://t.me/Your_fucker_dad",
-                style=ButtonStyle.DANGER,
+                text="👑 OWNER",
+                url="https://t.me/ll_VOIDRYN_DFS_ll",
             ),
         ],
     ]
+)
 
-    await msg.reply_photo(
-        photo="https://i.ibb.co/rRXc8MGR/image.jpg",
-        caption=start_txt,
-        reply_markup=InlineKeyboardMarkup(buttons),
-    )
+
+# -----------------------------------------------
+# REPO COMMAND
+# -----------------------------------------------
+
+@app.on_message(
+    filters.command("repo")
+)
+async def repo_command(client, message):
+
+    try:
+        await message.reply_photo(
+            photo="https://i.ibb.co/rRXc8MGR/image.jpg",
+            caption=START_TXT,
+            reply_markup=BUTTONS,
+        )
+
+    except Exception:
+        await message.reply_text(
+            START_TXT,
+            reply_markup=BUTTONS,
+        )
+
+
+# -----------------------------------------------
+# END OF VOIDRYN REPOSITORY
+# -----------------------------------------------
