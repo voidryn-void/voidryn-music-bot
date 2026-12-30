@@ -1,249 +1,167 @@
 # -----------------------------------------------
-# 🔸 SHUBH MUSIC BOT
-# 🔹 Developed & Owned by: MADARA
-# 📅 Copyright © 2025 – All Rights Reserved
+# VOIDRYN MUSIC
+# Developed & Owned by: VOIDRYN
+# Copyright (c) 2026
 # -----------------------------------------------
-from MADARAMUSIC import app 
+
 import asyncio
 import random
-from pyrogram import Client, filters
+
+from pyrogram import filters
 from pyrogram.enums import ChatType, ChatMemberStatus
 from pyrogram.errors import UserNotParticipant
-from pyrogram.types import ChatPermissions
+from MADARAMUSIC import app
 
-# ── KripanshEmojis_by_fStikBot pack IDs ──
-_KE_OK    = 6129812419028982717   # ✅
-_KE_WARN  = 6129782440157256336   # ⚠️
-_KE_CROWN = 6129705083501293112   # 👑
-_KE_BLOCK = 6129840374971112593   # 🚫
-_KE_STAR  = 6129915811776698328   # 🌟
+spam_chats = set()
+MAX_MENTIONS_PER_RUN = 10
+SEND_DELAY = 4
 
-def ke(eid, fb):
-    return fb
+EMOJI = [
+    "🦋🌸🧋🍬🫖", "🥀🌷🌹🌺💐", "🌸🌿💮🌱🌵",
+    "❤️💚💙💜🖤", "💓💕💞💗💖", "🎉🎊🎈🎂🎀",
+    "🦅🦜🕊️🦤🦢", "🐬🦭🦈🐋🐳",
+]
 
-spam_chats = []
+TAGMES = [
+    "➠ ɢᴏᴏᴅ ɴɪɢʜᴛ 🌚",
+    "➠ ᴄʜᴜᴘ ᴄʜᴀᴘ sᴏ ᴊᴀ 🙊",
+    "➠ ɢɴ sᴅ ᴛᴄ.. 🙂",
+    "➠ ɢᴏᴏᴅ ɴɪɢʜᴛ, sᴡᴇᴇᴛ ᴅʀᴇᴀᴍs ✨",
+    "➠ ᴍᴀʏ ᴀʟʟ ʏᴏᴜʀ ᴅʀᴇᴀᴍs ᴄᴏᴍᴇ ᴛʀᴜᴇ ❤️",
+]
 
-EMOJI = [ "🦋🦋🦋🦋🦋",
-          "🧚🌸🧋🍬🫖",
-          "🥀🌷🌹🌺💐",
-          "🌸🌿💮🌱🌵",
-          "❤️💚💙💜🖤",
-          "💓💕💞💗💖",
-          "🌸💐🌺🌹🦋",
-          "🍔🦪🍛🍲🥗",
-          "🍎🍓🍒🍑🌶️",
-          "🧋🥤🧋🥛🍷",
-          "🍬🍭🧁🎂🍡",
-          "🍨🧉🍺☕🍻",
-          "🥪🥧🍦🍥🍚",
-          "🫖☕🍹🍷🥛",
-          "☕🧃🍩🍦🍙",
-          "🍁🌾💮🍂🌿",
-          "🌨️🌥️⛈️🌩️🌧️",
-          "🌷🏵️🌸🌺💐",
-          "💮🌼🌻🍀🍁",
-          "🧟🦸🦹🧙👸",
-          "🧅🍠🥕🌽🥦",
-          "🐷🐹🐭🐨🐻‍❄️",
-          "🦋🐇🐀🐈🐈‍⬛",
-          "🌼🌳🌲🌴🌵",
-          "🥩🍋🍐🍈🍇",
-          "🍴🍽️🔪🍶🥃",
-          "🕌🏰🏩⛩️🏩",
-          "🎉🎊🎈🎂🎀",
-          "🪴🌵🌴🌳🌲",
-          "🎄🎋🎍🎑🎎",
-          "🦅🦜🕊️🦤🦢",
-          "🦤🦩🦚🦃🦆",
-          "🐬🦭🦈🐋🐳",
-          "🐔🐟🐠🐡🦐",
-          "🦩🦀🦑🐙🦪",
-          "🐦🦂🕷️🕸️🐚",
-          "🥪🍰🥧🍨🍨",
-          " 🥬🍉🧁🧇",
-        ]
-
-TAGMES = [ " **➠ ɢᴏᴏᴅ ɴɪɢʜᴛ 🌚** ",
-           " **➠ ᴄʜᴜᴘ ᴄʜᴀᴘ sᴏ ᴊᴀ 🙊** ",
-           " **➠ ᴘʜᴏɴᴇ ʀᴀᴋʜ ᴋᴀʀ sᴏ ᴊᴀ, ɴᴀʜɪ ᴛᴏ ʙʜᴏᴏᴛ ᴀᴀ ᴊᴀʏᴇɢᴀ..👻** ",
-           " **➠ ᴀᴡᴇᴇ ʙᴀʙᴜ sᴏɴᴀ ᴅɪɴ ᴍᴇɪɴ ᴋᴀʀ ʟᴇɴᴀ ᴀʙʜɪ sᴏ ᴊᴀᴏ..?? 🥲** ",
-           " **➠ ᴍᴜᴍᴍʏ ᴅᴇᴋʜᴏ ʏᴇ ᴀᴘɴᴇ ɢғ sᴇ ʙᴀᴀᴛ ᴋʀ ʀʜᴀ ʜ ʀᴀᴊᴀɪ ᴍᴇ ɢʜᴜs ᴋᴀʀ, sᴏ ɴᴀʜɪ ʀᴀʜᴀ 😜** ",
-           " **➠ ᴘᴀᴘᴀ ʏᴇ ᴅᴇᴋʜᴏ ᴀᴘɴᴇ ʙᴇᴛᴇ ᴋᴏ ʀᴀᴀᴛ ʙʜᴀʀ ᴘʜᴏɴᴇ ᴄʜᴀʟᴀ ʀʜᴀ ʜᴀɪ 🤭** ",
-           " **➠ ᴊᴀɴᴜ ᴀᴀᴊ ʀᴀᴀᴛ ᴋᴀ sᴄᴇɴᴇ ʙɴᴀ ʟᴇ..?? 🌠** ",
-           " **➠ ɢɴ sᴅ ᴛᴄ.. 🙂** ",
-           " **➠ ɢᴏᴏᴅ ɴɪɢʜᴛ sᴡᴇᴇᴛ ᴅʀᴇᴀᴍ ᴛᴀᴋᴇ ᴄᴀʀᴇ..?? ✨** ",
-           " **➠ ʀᴀᴀᴛ ʙʜᴜᴛ ʜᴏ ɢʏɪ ʜᴀɪ sᴏ ᴊᴀᴏ, ɢɴ..?? 🌌** ",
-           " **➠ ᴍᴜᴍᴍʏ ᴅᴇᴋʜᴏ 11 ʙᴀᴊɴᴇ ᴡᴀʟᴇ ʜᴀɪ ʏᴇ ᴀʙʜɪ ᴛᴀᴋ ᴘʜᴏɴᴇ ᴄʜᴀʟᴀ ʀʜᴀ ɴᴀʜɪ sᴏ ɴᴀʜɪ ʀʜᴀ 🕦** ",
-           " **➠ ᴋᴀʟ sᴜʙʜᴀ sᴄʜᴏᴏʟ ɴᴀʜɪ ᴊᴀɴᴀ ᴋʏᴀ, ᴊᴏ ᴀʙʜɪ ᴛᴀᴋ ᴊᴀɢ ʀʜᴇ ʜᴏ 🏫** ",
-           " **➠ ʙᴀʙᴜ, ɢᴏᴏᴅ ɴɪɢʜᴛ sᴅ ᴛᴄ..?? 😊** ",
-           " **➠ ᴀᴀᴊ ʙʜᴜᴛ ᴛʜᴀɴᴅ ʜᴀɪ, ᴀᴀʀᴀᴍ sᴇ ᴊᴀʟᴅɪ sᴏ ᴊᴀᴛɪ ʜᴏᴏɴ 🌼** ",
-           " **➠ ᴊᴀɴᴇᴍᴀɴ, ɢᴏᴏᴅ ɴɪɢʜᴛ 🌷** ",
-           " **➠ ᴍᴇ ᴊᴀ ʀᴀʜɪ sᴏɴᴇ, ɢɴ sᴅ ᴛᴄ 🏵️** ",
-           " **➠ ʜᴇʟʟᴏ ᴊɪ ɴᴀᴍᴀsᴛᴇ, ɢᴏᴏᴅ ɴɪɢʜᴛ 🍃** ",
-           " **➠ ʜᴇʏ, ʙᴀʙʏ ᴋᴋʀʜ..? sᴏɴᴀ ɴᴀʜɪ ʜᴀɪ ᴋʏᴀ ☃️** ",
-           " **➠ ɢᴏᴏᴅ ɴɪɢʜᴛ ᴊɪ, ʙʜᴜᴛ ʀᴀᴀᴛ ʜᴏ ɢʏɪ..? ⛄** ",
-           " **➠ ᴍᴇ ᴊᴀ ʀᴀʜɪ ʀᴏɴᴇ, ɪ ᴍᴇᴀɴ sᴏɴᴇ ɢᴏᴏᴅ ɴɪɢʜᴛ ᴊɪ 😁** ",
-           " **➠ ᴍᴀᴄʜʜᴀʟɪ ᴋᴏ ᴋᴇʜᴛᴇ ʜᴀɪ ғɪsʜ, ɢᴏᴏᴅ ɴɪɢʜᴛ ᴅᴇᴀʀ ᴍᴀᴛ ᴋʀɴᴀ ᴍɪss, ᴊᴀ ʀʜɪ sᴏɴᴇ 🌄** ",
-           " **➠ ɢᴏᴏᴅ ɴɪɢʜᴛ ʙʀɪɢʜᴛғᴜʟʟ ɴɪɢʜᴛ 🤭** ",
-           " **➠ ᴛʜᴇ ɴɪɢʜᴛ ʜᴀs ғᴀʟʟᴇɴ, ᴛʜᴇ ᴅᴀʏ ɪs ᴅᴏɴᴇ,, ᴛʜᴇ ᴍᴏᴏɴ ʜᴀs ᴛᴀᴋᴇɴ ᴛʜᴇ ᴘʟᴀᴄᴇ ᴏғ ᴛʜᴇ sᴜɴ... 😊** ",
-           " **➠ ᴍᴀʏ ᴀʟʟ ʏᴏᴜʀ ᴅʀᴇᴀᴍs ᴄᴏᴍᴇ ᴛʀᴜᴇ ❤️** ",
-           " **➠ ɢᴏᴏᴅ ɴɪɢʜᴛ sᴘʀɪɴᴋʟᴇs sᴡᴇᴇᴛ ᴅʀᴇᴀᴍ 💚** ",
-           " **➠ ɢᴏᴏᴅ ɴɪɢʜᴛ, ɴɪɴᴅ ᴀᴀ ʀʜɪ ʜᴀɪ 🥱** ",
-           " **➠ ᴅᴇᴀʀ ғʀɪᴇɴᴅ ɢᴏᴏᴅ ɴɪɢʜᴛ 💤** ",
-           " **➠ ʙᴀʙʏ ᴀᴀᴊ ʀᴀᴀᴛ ᴋᴀ sᴄᴇɴᴇ ʙɴᴀ ʟᴇ 🥰** ",
-           " **➠ ɪᴛɴɪ ʀᴀᴀᴛ ᴍᴇ ᴊᴀɢ ᴋᴀʀ ᴋʏᴀ ᴋᴀʀ ʀʜᴇ ʜᴏ sᴏɴᴀ ɴᴀʜɪ ʜᴀɪ ᴋʏᴀ 😜** ",
-           " **➠ ᴄʟᴏsᴇ ʏᴏᴜʀ ᴇʏᴇs sɴᴜɢɢʟᴇ ᴜᴘ ᴛɪɢʜᴛ,, ᴀɴᴅ ʀᴇᴍᴇᴍʙᴇʀ ᴛʜᴀᴛ ᴀɴɢᴇʟs, ᴡɪʟʟ ᴡᴀᴛᴄʜ ᴏᴠᴇʀ ʏᴏᴜ ᴛᴏɴɪɢʜᴛ... 💫** ",
-           ]
-
-VC_TAG = [ "**➠ ɢᴏᴏᴅ ᴍᴏʀɴɪɴɢ, ᴋᴇsᴇ ʜᴏ 🐱**",
-         "**➠ ɢᴍ, sᴜʙʜᴀ ʜᴏ ɢʏɪ ᴜᴛʜɴᴀ ɴᴀʜɪ ʜᴀɪ ᴋʏᴀ 🌤️**",
-         "**➠ ɢᴍ ʙᴀʙʏ, ᴄʜᴀɪ ᴘɪ ʟᴏ ☕**",
-         "**➠ ᴊᴀʟᴅɪ ᴜᴛʜᴏ, sᴄʜᴏᴏʟ ɴᴀʜɪ ᴊᴀɴᴀ ᴋʏᴀ 🏫**",
-         "**➠ ɢᴍ, ᴄʜᴜᴘ ᴄʜᴀᴘ ʙɪsᴛᴇʀ sᴇ ᴜᴛʜᴏ ᴠʀɴᴀ ᴘᴀɴɪ ᴅᴀʟ ᴅᴜɴɢɪ 🧊**",
-         "**➠ ʙᴀʙʏ ᴜᴛʜᴏ ᴀᴜʀ ᴊᴀʟᴅɪ ғʀᴇsʜ ʜᴏ ᴊᴀᴏ, ɴᴀsᴛᴀ ʀᴇᴀᴅʏ ʜᴀɪ 🫕**",
-         "**➠ ᴏғғɪᴄᴇ ɴᴀʜɪ ᴊᴀɴᴀ ᴋʏᴀ ᴊɪ ᴀᴀᴊ, ᴀʙʜɪ ᴛᴀᴋ ᴜᴛʜᴇ ɴᴀʜɪ 🏣**",
-         "**➠ ɢᴍ ᴅᴏsᴛ, ᴄᴏғғᴇᴇ/ᴛᴇᴀ ᴋʏᴀ ʟᴏɢᴇ ☕🍵**",
-         "**➠ ʙᴀʙʏ 8 ʙᴀᴊɴᴇ ᴡᴀʟᴇ ʜᴀɪ, ᴀᴜʀ ᴛᴜᴍ ᴀʙʜɪ ᴛᴋ ᴜᴛʜᴇ ɴᴀʜɪ 🕖**",
-         "**➠ ᴋʜᴜᴍʙʜᴋᴀʀᴀɴ ᴋɪ ᴀᴜʟᴀᴅ ᴜᴛʜ ᴊᴀᴀ... ☃️**",
-         "**➠ ɢᴏᴏᴅ ᴍᴏʀɴɪɴɢ ʜᴀᴠᴇ ᴀ ɴɪᴄᴇ ᴅᴀʏ... 🌄**",
-         "**➠ ɢᴏᴏᴅ ᴍᴏʀɴɪɴɢ, ʜᴀᴠᴇ ᴀ ɢᴏᴏᴅ ᴅᴀʏ... 🪴**",
-         "**➠ ɢᴏᴏᴅ ᴍᴏʀɴɪɴɢ, ʜᴏᴡ ᴀʀᴇ ʏᴏᴜ ʙᴀʙʏ 😇**",
-         "**➠ ᴍᴜᴍᴍʏ ᴅᴇᴋʜᴏ ʏᴇ ɴᴀʟᴀʏᴋ ᴀʙʜɪ ᴛᴀᴋ sᴏ ʀʜᴀ ʜᴀɪ... 😵‍💫**",
-         "**➠ ʀᴀᴀᴛ ʙʜᴀʀ ʙᴀʙᴜ sᴏɴᴀ ᴋʀ ʀʜᴇ ᴛʜᴇ ᴋʏᴀ, ᴊᴏ ᴀʙʜɪ ᴛᴋ sᴏ ʀʜᴇ ʜᴏ ᴜᴛʜɴᴀ ɴᴀʜɪ ʜᴀɪ ᴋʏᴀ... 😏**",
-         "**➠ ʙᴀʙᴜ ɢᴏᴏᴅ ᴍᴏʀɴɪɴɢ ᴜᴛʜ ᴊᴀᴏ ᴀᴜʀ ɢʀᴏᴜᴘ ᴍᴇ sᴀʙ ғʀɪᴇɴᴅs ᴋᴏ ɢᴍ ᴡɪsʜ ᴋʀᴏ... 🌟**",
-         "**➠ ᴘᴀᴘᴀ ʏᴇ ᴀʙʜɪ ᴛᴀᴋ ᴜᴛʜ ɴᴀʜɪ, sᴄʜᴏᴏʟ ᴋᴀ ᴛɪᴍᴇ ɴɪᴋᴀʟᴛᴀ ᴊᴀ ʀʜᴀ ʜᴀɪ... 🥲**",
-         "**➠ ᴊᴀɴᴇᴍᴀɴ ɢᴏᴏᴅ ᴍᴏʀɴɪɴɢ, ᴋʏᴀ ᴋʀ ʀʜᴇ ʜᴏ ... 😅**",
-         "**➠ ɢᴍ ʙᴇᴀsᴛɪᴇ, ʙʀᴇᴀᴋғᴀsᴛ ʜᴜᴀ ᴋʏᴀ... 🍳**",
-        ]
+VC_TAG = [
+    "➠ ɢᴏᴏᴅ ᴍᴏʀɴɪɴɢ, ᴋᴇsᴇ ʜᴏ 🐱",
+    "➠ ɢᴍ, sᴜʙʜᴀ ʜᴏ ɢʏɪ 🌤️",
+    "➠ ɢᴍ ᴅᴏsᴛ, ᴄᴏғғᴇᴇ/ᴛᴇᴀ ᴋʏᴀ ʟᴏɢᴇ ☕",
+    "➠ ɢᴏᴏᴅ ᴍᴏʀɴɪɴɢ, ʜᴀᴠᴇ ᴀ ɴɪᴄᴇ ᴅᴀʏ 🌄",
+]
 
 
-@app.on_message(filters.command(["gntag", "tagmember" ], prefixes=["/", "@", "#"]))
-async def mentionall(client, message):
-    chat_id = message.chat.id
-    if message.chat.type == ChatType.PRIVATE:
-        return await message.reply(f"{ke(_KE_WARN,'⚠️')} <b>ᴛʜɪs ᴄᴏᴍᴍᴀɴᴅ ᴏɴʟʏ ғᴏʀ ɢʀᴏᴜᴘs</b>")
-
-    is_admin = False
+async def is_group_admin(client, message):
+    if not message.from_user:
+        return False
     try:
-        participant = await client.get_chat_member(chat_id, message.from_user.id)
-    except UserNotParticipant:
-        is_admin = False
-    else:
-        if participant.status in (
+        member = await client.get_chat_member(
+            message.chat.id, message.from_user.id
+        )
+        return member.status in (
             ChatMemberStatus.ADMINISTRATOR,
-            ChatMemberStatus.OWNER
-        ):
-            is_admin = True
-    if not is_admin:
-        return await message.reply(f"{ke(_KE_BLOCK,'🚫')} <b>ʏᴏᴜ ᴀʀᴇ ɴᴏᴛ ᴀᴅᴍɪɴ ʙᴀʙʏ, ᴏɴʟʏ ᴀᴅᴍɪɴs ᴄᴀɴ ᴛᴀɢ ᴍᴇᴍʙᴇʀs</b>")
+            ChatMemberStatus.OWNER,
+        )
+    except UserNotParticipant:
+        return False
+    except Exception:
+        return False
 
-    if message.reply_to_message and message.text:
-        return await message.reply(f"{ke(_KE_CROWN,'👑')} <b>ᴜsᴀɢᴇ:</b> /gntag ɢᴏᴏᴅ ɴɪɢʜᴛ — ᴏʀ ʀᴇᴘʟʏ ᴀɴʏ ᴍᴇssᴀɢᴇ")
-    elif message.text:
-        mode = "text_on_cmd"
-        msg = message.text
-    elif message.reply_to_message:
-        mode = "text_on_reply"
-        msg = message.reply_to_message
-        if not msg:
-            return await message.reply(f"{ke(_KE_CROWN,'👑')} <b>ᴜsᴀɢᴇ:</b> /gntag ɢᴏᴏᴅ ɴɪɢʜᴛ — ᴏʀ ʀᴇᴘʟʏ ᴀɴʏ ᴍᴇssᴀɢᴇ")
-    else:
-        return await message.reply(f"{ke(_KE_CROWN,'👑')} <b>ᴜsᴀɢᴇ:</b> /gntag ɢᴏᴏᴅ ɴɪɢʜᴛ — ᴏʀ ʀᴇᴘʟʏ ᴀɴʏ ᴍᴇssᴀɢᴇ")
+
+async def run_member_tags(client, message, template_list, custom_text=None,
+                          reply_target=None):
+    chat_id = message.chat.id
+
+    if message.chat.type == ChatType.PRIVATE:
+        return await message.reply_text("⚠️ This command is only for groups.")
+
+    if not await is_group_admin(client, message):
+        return await message.reply_text(
+            "🚫 Only group admins can use member tagging."
+        )
+
     if chat_id in spam_chats:
-        return await message.reply(f"{ke(_KE_WARN,'⚠️')} <b>ᴘʟᴇᴀsᴇ sᴛᴏᴘ ᴄᴜʀʀᴇɴᴛ ᴘʀᴏᴄᴇss ғɪʀsᴛ...</b>")
-    spam_chats.append(chat_id)
-    usrnum = 0
-    usrtxt = ""
-    async for usr in client.get_chat_members(chat_id):
-        if not chat_id in spam_chats:
-            break
-        if usr.user.is_bot:
-            continue
-        usrnum += 1
-        usrtxt += f"[{usr.user.first_name}](tg://user?id={usr.user.id}) "
+        return await message.reply_text(
+            "⚠️ A tagging process is already running. Use /gmstop to stop it."
+        )
 
-        if usrnum == 1:
-            if mode == "text_on_cmd":
-                txt = f"{usrtxt} {random.choice(TAGMES)}"
-                await client.send_message(chat_id, txt)
-            elif mode == "text_on_reply":
-                await msg.reply(f"[{random.choice(EMOJI)}](tg://user?id={usr.user.id})")
-            await asyncio.sleep(4)
-            usrnum = 0
-            usrtxt = ""
+    spam_chats.add(chat_id)
+    sent = 0
+    mentions = []
+
     try:
-        spam_chats.remove(chat_id)
-    except:
-        pass
+        async for member in client.get_chat_members(chat_id):
+            if chat_id not in spam_chats or sent >= MAX_MENTIONS_PER_RUN:
+                break
+            user = member.user
+            if not user or user.is_bot:
+                continue
+
+            mentions.append(
+                f'<a href="tg://user?id={user.id}">{user.first_name}</a>'
+            )
+            sent += 1
+
+            # Send in small batches to avoid flooding the group.
+            if len(mentions) >= 5:
+                suffix = custom_text or random.choice(template_list)
+                text = " ".join(mentions) + "\n\n" + suffix
+                if reply_target:
+                    await reply_target.reply_text(text, disable_web_page_preview=True)
+                else:
+                    await client.send_message(
+                        chat_id, text, disable_web_page_preview=True
+                    )
+                mentions.clear()
+                await asyncio.sleep(SEND_DELAY)
+
+        if mentions and chat_id in spam_chats:
+            suffix = custom_text or random.choice(template_list)
+            text = " ".join(mentions) + "\n\n" + suffix
+            if reply_target:
+                await reply_target.reply_text(text, disable_web_page_preview=True)
+            else:
+                await client.send_message(
+                    chat_id, text, disable_web_page_preview=True
+                )
+
+        if chat_id in spam_chats:
+            await message.reply_text(
+                f"✅ Tagging finished. Mentioned {sent} members "
+                f"(limit: {MAX_MENTIONS_PER_RUN})."
+            )
+        else:
+            await message.reply_text("✅ Mention process stopped.")
+    except Exception as e:
+        await message.reply_text(f"⚠️ Tagging stopped: {e}")
+    finally:
+        spam_chats.discard(chat_id)
+
+
+@app.on_message(
+    filters.command(["gntag", "tagmember"], prefixes=["/", "@", "#"])
+)
+async def mentionall(client, message):
+    if message.reply_to_message:
+        if len(message.command) > 1:
+            return await message.reply_text(
+                "Usage: reply to a message with /gntag, or use /gntag your text."
+            )
+        return await run_member_tags(
+            client, message, EMOJI, reply_target=message.reply_to_message
+        )
+
+    if len(message.command) < 2:
+        return await message.reply_text(
+            "Usage: /gntag your message"
+        )
+
+    custom_text = message.text.split(maxsplit=1)[1]
+    await run_member_tags(client, message, TAGMES, custom_text=custom_text)
 
 
 @app.on_message(filters.command(["gmtag"], prefixes=["/", "@", "#"]))
 async def mention_allvc(client, message):
-    chat_id = message.chat.id
-    if message.chat.type == ChatType.PRIVATE:
-        return await message.reply(f"{ke(_KE_WARN,'⚠️')} <b>ᴛʜɪs ᴄᴏᴍᴍᴀɴᴅ ᴏɴʟʏ ғᴏʀ ɢʀᴏᴜᴘs</b>")
-
-    is_admin = False
-    try:
-        participant = await client.get_chat_member(chat_id, message.from_user.id)
-    except UserNotParticipant:
-        is_admin = False
-    else:
-        if participant.status in (
-            ChatMemberStatus.ADMINISTRATOR,
-            ChatMemberStatus.OWNER
-        ):
-            is_admin = True
-    if not is_admin:
-        return await message.reply(f"{ke(_KE_BLOCK,'🚫')} <b>ʏᴏᴜ ᴀʀᴇ ɴᴏᴛ ᴀᴅᴍɪɴ ʙᴀʙʏ, ᴏɴʟʏ ᴀᴅᴍɪɴs ᴄᴀɴ ᴛᴀɢ ᴍᴇᴍʙᴇʀs</b>")
-    if chat_id in spam_chats:
-        return await message.reply(f"{ke(_KE_WARN,'⚠️')} <b>ᴘʟᴇᴀsᴇ sᴛᴏᴘ ᴄᴜʀʀᴇɴᴛ ᴘʀᴏᴄᴇss ғɪʀsᴛ...</b>")
-    spam_chats.append(chat_id)
-    usrnum = 0
-    usrtxt = ""
-    async for usr in client.get_chat_members(chat_id):
-        if not chat_id in spam_chats:
-            break
-        if usr.user.is_bot:
-            continue
-        usrnum += 1
-        usrtxt += f"[{usr.user.first_name}](tg://user?id={usr.user.id}) "
-
-        if usrnum == 1:
-            txt = f"{usrtxt} {random.choice(VC_TAG)}"
-            await client.send_message(chat_id, txt)
-            await asyncio.sleep(4)
-            usrnum = 0
-            usrtxt = ""
-    try:
-        spam_chats.remove(chat_id)
-    except:
-        pass
+    await run_member_tags(client, message, VC_TAG)
 
 
-
-@app.on_message(filters.command(["gmstop", "gnstop", "cancle"]))
+@app.on_message(filters.command(["gmstop", "gnstop", "cancel"]))
 async def cancel_spam(client, message):
-    if not message.chat.id in spam_chats:
-        return await message.reply(f"{ke(_KE_WARN,'⚠️')} <b>ᴄᴜʀʀᴇɴᴛʟʏ ɪ'ᴍ ɴᴏᴛ ᴛᴀɢɢɪɴɢ ʙᴀʙʏ</b>")
-    is_admin = False
-    try:
-        participant = await client.get_chat_member(message.chat.id, message.from_user.id)
-    except UserNotParticipant:
-        is_admin = False
-    else:
-        if participant.status in (
-            ChatMemberStatus.ADMINISTRATOR,
-            ChatMemberStatus.OWNER
-        ):
-            is_admin = True
-    if not is_admin:
-        return await message.reply(f"{ke(_KE_BLOCK,'🚫')} <b>ʏᴏᴜ ᴀʀᴇ ɴᴏᴛ ᴀᴅᴍɪɴ ʙᴀʙʏ, ᴏɴʟʏ ᴀᴅᴍɪɴs ᴄᴀɴ ᴛᴀɢ ᴍᴇᴍʙᴇʀs</b>")
-    else:
-        try:
-            spam_chats.remove(message.chat.id)
-        except:
-            pass
-        return await message.reply(f"{ke(_KE_OK,'✅')} <b>ᴍᴇɴᴛɪᴏɴ ᴘʀᴏᴄᴇss sᴛᴏᴘᴘᴇᴅ</b>")
+    chat_id = message.chat.id
+    if chat_id not in spam_chats:
+        return await message.reply_text("⚠️ No tagging process is running.")
 
+    if not await is_group_admin(client, message):
+        return await message.reply_text(
+            "🚫 Only group admins can stop the tagging process."
+        )
 
+    spam_chats.discard(chat_id)
+    await message.reply_text("✅ Mention process stop requested.")
