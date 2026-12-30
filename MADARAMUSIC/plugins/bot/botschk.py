@@ -1,52 +1,103 @@
 # -----------------------------------------------
-# 🔸 SHUBH MUSIC BOT
-# 🔹 Developed & Owned by: MADARA
-# 📅 Copyright © 2025 – All Rights Reserved
+# 🔸 VOIDRYN MUSIC
+# 🔹 Developed & Owned by: VOIDRYN
+# 📅 Copyright © 2026 – All Rights Reserved
 # -----------------------------------------------
-import random
-from pyrogram import filters
-from MADARAMUSIC import app
-from MADARAMUSIC import *
-from ... import *
-import config
-from ...logging import LOGGER
-from MADARAMUSIC import app, userbot
-from MADARAMUSIC.core.userbot import *
+
 import asyncio
-from pyrogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+
+from pyrogram import filters
+from pyrogram.errors import FloodWait
+
+from MADARAMUSIC import app
 from config import OWNER_ID
 
-import asyncio
-from pyrogram import Client, filters
-from pyrogram.errors import FloodWait
-from dotenv import load_dotenv
-from MADARAMUSIC.core.userbot import Userbot
-from datetime import datetime
 
-# Assuming Userbot is defined elsewhere
-userbot = Userbot()
+# -----------------------------------------------
+# BOT LIST
+# -----------------------------------------------
+
+BOT_LIST = [
+    "StrangerSuperbot",
+    "zmnrobot",
+    "SapnaMusicRobot",
+    "ITZ_MERADHIKABOT",
+    "StrangerHackBot",
+]
 
 
-BOT_LIST = ["StrangerSuperbot", "zmnrobot", "SapnaMusicRobot", "ITZ_MERADHIKABOT", "StrangerHackBot"]
+# -----------------------------------------------
+# BOT STATUS CHECK
+# -----------------------------------------------
 
-@app.on_message(filters.command("botschk") & filters.user(OWNER_ID))
-async def bots_chk(_, message):
-    msg = await message.reply_photo(photo="https://telegra.ph/file/4d303296e4fac9a40ea07.jpg", caption="**ᴄʜᴇᴄᴋɪɴɢ ʙᴏᴛs sᴛᴀᴛs ᴀʟɪᴠᴇ ᴏʀ ᴅᴇᴀᴅ...**")
-    response = "**ᴄʜᴇᴄᴋɪɴɢ ʙᴏᴛs sᴛᴀᴛs ᴀʟɪᴠᴇ ᴏʀ ᴅᴇᴀᴅ**\n\n"
+@app.on_message(
+    filters.command("botschk") & filters.user(OWNER_ID)
+)
+async def bots_chk(client, message):
+
+    status_msg = await message.reply_text(
+        "⏳ **VOIDRYN MUSIC**\n\n"
+        "Checking configured bot profiles..."
+    )
+
+    response = (
+        "🤖 **VOIDRYN MUSIC — BOT CHECKER**\n\n"
+    )
+
+    reachable = 0
+    unavailable = 0
+
     for bot_username in BOT_LIST:
+
         try:
-            bot = await app.get_users(bot_username)
-            bot_id = bot.id
-            await asyncio.sleep(0.5)
-            bot_info = await app.send_message(bot_id, "/start")
-            await asyncio.sleep(3)
-            async for bot_message in app.get_chat_history(bot_id, limit=1):
-                if bot_message.from_user.id == bot_id:
-                    response += f"╭⎋ [{bot.first_name}](tg://user?id={bot.id})\n╰⊚ **sᴛᴀᴛᴜs: ᴏɴʟɪɴᴇ ✨**\n\n"
-                else:
-                    response += f"╭⎋ [{bot.first_name}](tg://user?id={bot.id})\n╰⊚ **sᴛᴀᴛᴜs: ᴏғғʟɪɴᴇ ❄**\n\n"
+            bot = await client.get_users(bot_username)
+
+            if not bot.is_bot:
+                response += (
+                    f"╭ **{bot_username}**\n"
+                    "╰ Status: ❌ Not a bot account\n\n"
+                )
+                unavailable += 1
+                continue
+
+            response += (
+                f"╭ [{bot.first_name}]"
+                f"(tg://user?id={bot.id})\n"
+                "╰ Status: ✅ Profile reachable\n\n"
+            )
+
+            reachable += 1
+
+        except FloodWait as e:
+            await asyncio.sleep(e.value)
+
+            response += (
+                f"╭ **{bot_username}**\n"
+                "╰ Status: ⚠️ Telegram rate limit\n\n"
+            )
+
         except Exception:
-            response += f"╭⎋ {bot_username}\n╰⊚ **sᴛᴀᴛᴜs: ᴇʀʀᴏʀ ❌**\n"
-    
-    await msg.edit_text(response)
-                
+            response += (
+                f"╭ **{bot_username}**\n"
+                "╰ Status: ❌ Unavailable\n\n"
+            )
+
+            unavailable += 1
+
+        await asyncio.sleep(0.5)
+
+    response += (
+        "━━━━━━━━━━━━━━━━━━\n"
+        f"✅ Reachable: `{reachable}`\n"
+        f"❌ Unavailable: `{unavailable}`\n"
+        "━━━━━━━━━━━━━━━━━━\n\n"
+        "ℹ️ Profile reachability does not confirm "
+        "whether a bot is currently online."
+    )
+
+    await status_msg.edit_text(response)
+
+
+# -----------------------------------------------
+# END OF VOIDRYN BOT CHECKER
+# -----------------------------------------------
